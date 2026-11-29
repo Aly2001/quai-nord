@@ -13,3 +13,36 @@
 .constats__sous-titre { margin: 8px 0 0; font-family: var(--police-titre); font-size: 24px; }
 .constats__lecon { margin: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px dashed #C9D3E3; }
 .constats__lecon span { font-size: 14px; line-height: 1.4; color: var(--texte-doux); }
+
+/* L'enquête en chapitres : signature, question, réponse, effet sur le modèle, méthode dépliable */
+.constats__signature { margin: -4px 0 0; font-size: 14px; color: var(--texte-doux); }
+.constats__signature a { color: var(--nuit); font-weight: 600; }
+.chapitre__question { font-style: italic; color: var(--texte-doux); }
+.modele__carte--sombre .chapitre__question { color: #C9D3E3; }
+.chapitre__reponse { font-size: 16px; line-height: 1.5; }
+.chapitre__modele { margin: 0; padding: 6px 10px; border-radius: 8px; background: #EEF7F1; color: #1E6B47; font-size: 14px; }
+.modele__carte--sombre .chapitre__modele { background: #1F4D3A; color: #BFEBD3; }
+.chapitre__methode { font-size: 13px; color: var(--texte-doux); }
+.chapitre__methode summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.chapitre__methode p { margin: 4px 0 0; line-height: 1.45; }
+.modele__carte--sombre .chapitre__methode, .modele__carte--sombre .chapitre__methode p { color: #C9D3E3; }
+
+/* Chapitre 4 : du modèle simple au réseau */
+.etapes { list-style: none; margin: 0; padding: 0; }
+.etape { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 6px; border-top: 1px solid #2A3A63; font-size: 14px; line-height: 1.4; color: #E3E8EE; }
+.etape strong { display: block; color: #FFFFFF; }
+.etape--gagnant { background: #1B2A4E; border-radius: 10px; border-top-color: transparent; }
+.etape__numero { width: 24px; height: 24px; border-radius: 50%; background: #22305A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.etape--gagnant .etape__numero { background: #2E9E6A; }
+.etape__mais { display: block; margin-top: 3px; font-size: 13px; color: #F2C230; }
+.etape__gain { font-family: var(--police-titre); font-size: 18px; color: #FFFFFF; white-space: nowrap; }
+.etape--gagnant .etape__gain { color: #7FE0A8; }
+.modele__carte .etapes__note { margin: 2px 0 0; font-size: 12px; text-align: right; color: #AAB4C8 !important; }
+.schema-reseau { width: 100%; height: auto; display: block; }
+.schema-reseau text { font-size: 10px; }
+.schema-reseau__clair { fill: #C9D3E3; }
+.schema-reseau__doux { fill: #AAB4C8; font-size: 9px !important; }
+.schema-reseau__vert { fill: #7FE0A8; }
+.schema-reseau__jaune { fill: #F2C230; }
+.schema-reseau__blanc { fill: #FFFFFF; }
+.modele__carte .etapes__lien { color: #7FE0A8 !important; display: inline-block; margin-top: 4px; font-weight: 600; }

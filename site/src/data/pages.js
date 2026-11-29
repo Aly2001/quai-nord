@@ -78,6 +78,20 @@ export function courbesReseau(modele, dates) {
 }
 
 // Le résumé des nuits rejouées : gain moyen et stabilité (écart moyen entre les 3 entraînements)
+// Du modèle simple au réseau : le gain moyen de chaque étape, sur les vraies journées (sinon les nuits rejouées)
+export function etapesDuModele(modele) {
+  const reelles = modele?.reseau?.journees || [];
+  const nuits = modele?.reseau?.essai?.nuits || [];
+  const source = reelles.length ? reelles : nuits;
+  if (!source.length) return null;
+  const moyenne = (cle) => {
+    const v = source.map((j) => j[cle]).filter((x) => x !== null && x !== undefined);
+    return v.length ? arrondi(v.reduce((a, b) => a + b, 0) / v.length) : null;
+  };
+  return { logistique: moyenne("gain_logistique"), etat: moyenne("gain_etat"), reseau: moyenne("gain_reseau"),
+           journees: source.length, reelles: reelles.length > 0, poids: modele?.reseau?.essai?.poids ?? null };
+}
+
 // Ses vraies journées en service (notées chaque nuit par evaluer_reseau.py) : combien, et le gain moyen
 export function resumeServiceReseau(modele) {
   const journees = (modele?.reseau?.journees || []).filter((j) => j.gain_reseau !== null && j.gain_reseau !== undefined);

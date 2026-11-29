@@ -78,6 +78,13 @@ export function courbesReseau(modele, dates) {
 }
 
 // Le résumé des nuits rejouées : gain moyen et stabilité (écart moyen entre les 3 entraînements)
+// Ses vraies journées en service (notées chaque nuit par evaluer_reseau.py) : combien, et le gain moyen
+export function resumeServiceReseau(modele) {
+  const journees = (modele?.reseau?.journees || []).filter((j) => j.gain_reseau !== null && j.gain_reseau !== undefined);
+  if (!journees.length) return null;
+  return { journees: journees.length, gain: arrondi(journees.reduce((a, j) => a + j.gain_reseau, 0) / journees.length) };
+}
+
 export function resumeEssaiReseau(modele) {
   const nuits = modele?.reseau?.essai?.nuits || [];
   if (!nuits.length) return null;

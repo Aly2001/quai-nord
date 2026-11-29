@@ -5,7 +5,7 @@
 // =====================================================================
 import { useTitrePage } from "../components/titrePage";
 import { Courbes, BarresDoubles } from "../components/Graphiques";
-import { usePages, nombre, pourcent, dateCourte, etatDuModele, candidats, progressionReseau, courbesReseau, resumeEssaiReseau } from "../data/pages";
+import { usePages, nombre, pourcent, dateCourte, etatDuModele, candidats, progressionReseau, courbesReseau, resumeEssaiReseau, resumeServiceReseau } from "../data/pages";
 import "../components/Graphiques.css";
 import "./Prediction.css";
 
@@ -21,10 +21,11 @@ export default function Prediction() {
   const tempete = essai.reduce((m, n) => (!m || n.etat_ligne > m.etat_ligne ? n : m), null);
   const derniere = essai.at(-1);
   const parDate = Object.fromEntries(essai.map((n) => [n.date, n.etat_ligne]));
-  // Le réseau de neurones : les trois candidats, sa progression vers le branchement, ses courbes
+  // Le réseau de neurones : les trois candidats, sa progression (à l'épreuve), ses courbes
   const trois = candidats(modele);
   const progression = progressionReseau(modele);
   const reseau = resumeEssaiReseau(modele);
+  const service = resumeServiceReseau(modele);
   const courbes = courbesReseau(modele, historique.map((n) => n.date));
   const journeesReseau = modele?.reseau?.journees || [];
   const niveauReseau = journeesReseau.length > 1
@@ -63,9 +64,9 @@ export default function Prediction() {
 
         {trois && progression && (
           <section className="modele__carte modele__carte--nouveau">
-            <h2>Le réseau vers le branchement</h2>
-            <p>Gain ≥ {modele.conditions.gain_min} % <strong>et</strong> écart &lt; {modele.conditions.ecart_max} points,
-              {" "}{modele.conditions.jours} journées d'affilée, en conditions réelles.</p>
+            <h2>Le réseau, à l'épreuve</h2>
+            <p>Déjà en direct sur les trajets. Pour remplacer la logistique : gain ≥ {modele.conditions.gain_min} % <strong>et</strong> écart &lt; {modele.conditions.ecart_max} points,
+              {" "}{modele.conditions.jours} journées d'affilée.</p>
             <div className="progression" role="img"
                  aria-label={`${progression.suite} journées tenues d'affilée sur ${progression.objectif}`}>
               {Array.from({ length: progression.objectif }, (_, i) => {
@@ -121,7 +122,9 @@ export default function Prediction() {
             <p className="flux"><span>20 derniers trains</span><span aria-hidden="true">→</span><span><b>GRU</b> · mémoire</span>
               <span aria-hidden="true">→</span><span>+ ligne, heure, météo</span><span aria-hidden="true">→</span><span>risque %</span></p>
             <div className="modele__duo">
-              <p><small>{reseau.nuits} nuits rejouées</small><strong>≈ {pourcent(reseau.gain)}</strong></p>
+              {service
+                ? <p><small>Ses vraies journées ({service.journees})</small><strong>≈ {pourcent(service.gain)}</strong></p>
+                : <p><small>{reseau.nuits} nuits rejouées</small><strong>≈ {pourcent(reseau.gain)}</strong></p>}
               {reseau.stabilite !== null && <p><small>Stabilité (3 essais)</small><strong>± {String(reseau.stabilite).replace(".", ",")} pt</strong></p>}
             </div>
             <p className="modele__note modele__note--clair">{nombre(reseau.poids)} poids appris · réappris chaque lundi · il ne voit jamais le retard du train qu'il prédit.</p>
@@ -149,7 +152,7 @@ export default function Prediction() {
                            max={Math.max(40, ...niveauReseau.map((n) => Math.max(n.annonce, n.reel)))} couleurs={["#2E9E6A", "#14213D"]}
                            description="Le risque annoncé par le réseau et la part réellement perturbée" />
             <Legende items={[["#2E9E6A", "Annoncé par le réseau"], ["#14213D", "Réellement perturbés"]]} />
-            <p>{journeesReseau.length > 1 ? "Ses vraies journées" : "Les nuits rejouées"} : l'écart doit rester sous {modele.conditions.ecart_max} points.</p>
+            <p>{journeesReseau.length > 1 ? "Trop bas les jours agités, juste les jours calmes." : `Les nuits rejouées : l'écart doit rester sous ${modele.conditions.ecart_max} points.`}</p>
           </section>
         )}
 

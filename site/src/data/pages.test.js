@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { etatDuModele, pourcent, dateCourte, candidats, progressionReseau, courbesReseau, resumeEssaiReseau } from "./pages";
+import { etatDuModele, pourcent, dateCourte, candidats, progressionReseau, courbesReseau, resumeEssaiReseau, resumeServiceReseau } from "./pages";
 
 test("les deux conditions, sur la dernière nuit (vos vrais chiffres du 4 novembre)", () => {
   const modele = { conditions: { gain_min: 3, ecart_max: 2, jours: 14 },
@@ -47,4 +47,11 @@ test("les courbes du réseau : rejouées à leur nuit, vraies journées la nuit 
 
 test("le résumé des nuits rejouées", () => {
   expect(resumeEssaiReseau({ reseau: { essai } })).toEqual({ nuits: 2, gain: 12.5, stabilite: 0.2, poids: 6182 });
+});
+
+test("resumeServiceReseau : moyenne des vraies journées notées, rien s'il n'y en a pas", () => {
+  const journees = [{ gain_reseau: 13.4 }, { gain_reseau: 7.69 }, { gain_reseau: null }];
+  expect(resumeServiceReseau({ reseau: { journees } })).toEqual({ journees: 2, gain: 10.5 });
+  expect(resumeServiceReseau({ reseau: { journees: [] } })).toBeNull();
+  expect(resumeServiceReseau(null)).toBeNull();
 });

@@ -425,7 +425,8 @@ function CarteTrajet({ trajet: t, jour, risques, meteo, tempsReel, onDemanderNor
         )}
       </div>
 
-      {/* ---------- La boîte de risque (à la place du prix) ---------- */}
+      {/* ---------- La boîte de risque (à la place du prix) : jamais pour un train supprimé, il ne roule pas ---------- */}
+      {!supprime && (
       <div className={`risque-boite${enDirect ? " risque-boite--direct" : ""}`}>
         <p className="risque-boite__titre">
           {tx("res.risque")}
@@ -458,6 +459,7 @@ function CarteTrajet({ trajet: t, jour, risques, meteo, tempsReel, onDemanderNor
           <p className="risque-boite__vide">{tx("res.peu")}</p>
         )}
       </div>
+      )}
 
       {/* Nora, sous chaque train : UN bouton ; les questions de ce train s'affichent dans Nora */}
       <div className="carte-nora">

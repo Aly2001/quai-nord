@@ -5,11 +5,12 @@ C'est exactement ce que font les sections 1 à 5, 10 et 11 du notebook (outils/e
 sans personne devant l'écran :
   1. charger les retards des Hauts-de-France (même filtre que le modèle de chaque nuit) ;
   2. fabriquer les séquences et la fiche de chaque train (mêmes fonctions que la VM) ;
-  3. entraîner le réseau sur toutes les journées complètes sauf les deux dernières : l'avant-dernière
-     sert à l'arrêt précoce, la dernière n'est vue PAR AUCUN des deux réseaux ;
+  3. entraîner le réseau sur toutes les journées complètes sauf les quatre dernières : la 4e en partant
+     de la fin sert à l'arrêt précoce, les 3 dernières ne sont vues PAR AUCUN des deux réseaux ;
   4. vérifier que le calcul numpy (celui de la VM) donne la même probabilité que Keras ;
-  5. COMPARER le nouveau à l'ancien sur cette dernière journée, jamais vue : on ne remplace JAMAIS
-     un réseau par un moins bon ;
+  5. COMPARER le nouveau à l'ancien sur ces 3 dernières journées, jamais vues : on ne remplace JAMAIS
+     un réseau par un moins bon. (Sur une seule journée, un dimanche très calme a suffi deux fois
+     à garder un réseau dépassé : 3 journées rendent la décision plus fiable.) ;
   6. s'il est retenu, écrire le nouveau fichier de poids (le workflow l'envoie dans le bucket).
 
 Lancement (TensorFlow nécessaire) :
@@ -29,6 +30,7 @@ import sequences as sq             # noqa: E402
 
 ANCIEN_GARDE = 3
 TOLERANCE = 0.01          # le nouveau peut être au plus 1 % moins bon (le hasard de l'apprentissage)
+JOURS_TEST = 3            # les journées de la comparaison, jamais vues par aucun des deux réseaux
 COLONNES = ["date_service", "trip_id", "ligne", "heure_prevue", "ordre_arret", "retard_minutes",
             "supprime", "perturbe", "pluie_mm", "rafales_kmh", "type_observation"]
 
@@ -36,6 +38,13 @@ COLONNES = ["date_service", "trip_id", "ligne", "heure_prevue", "ordre_arret", "
 def garder_le_nouveau(brier_nouveau, brier_ancien):
     """On ne remplace jamais un réseau par un moins bon."""
     return brier_ancien is None or brier_nouveau <= brier_ancien * (1 + TOLERANCE)
+
+
+def decouper(jours, nb_test=JOURS_TEST):
+    """Les journées d'apprentissage, la journée de validation (arrêt précoce) et les journées de test."""
+    if len(jours) < nb_test + 2:
+        raise SystemExit(f"Pas assez de journées complètes ({len(jours)}) pour apprendre et comparer.")
+    return jours[:-(nb_test + 1)], jours[-(nb_test + 1)], jours[-nb_test:]
 
 
 def charger(fichier):
@@ -51,7 +60,8 @@ def entrainer(df, sequences, jours, graine=0):
     import tensorflow as tf
     from tensorflow.keras.callbacks import EarlyStopping
 
-    app, val, test = df[df["date"] < jours[-2]], df[df["date"] == jours[-2]], df[df["date"] == jours[-1]]
+    _, jour_val, jours_test = decouper(jours)
+    app, val, test = df[df["date"] < jour_val], df[df["date"] == jour_val], df[df["date"].isin(jours_test)]
     tf.keras.utils.set_random_seed(graine)
     prep = rn.apprendre_preparation(app)
 
@@ -77,7 +87,8 @@ def main(donnees, actuel, sortie):
 
     print("3. Apprentissage...", flush=True)
     modele, prep, test, p_keras = entrainer(df, sequences, jours)
-    rn.exporter(modele, prep, sortie, derniere_journee=jours[-2])     # la dernière journée n'a pas été vue
+    _, jour_val, jours_test = decouper(jours)
+    rn.exporter(modele, prep, sortie, derniere_journee=jour_val)      # les journées de test n'ont pas été vues
 
     print("4. Vérification : le calcul numpy de la VM = Keras ?", flush=True)
     poids, prep_relue = rn.charger(sortie)
@@ -88,7 +99,8 @@ def main(donnees, actuel, sortie):
         Path(sortie).unlink()
         raise SystemExit("Le calcul numpy ne correspond pas à Keras : nouveau réseau abandonné.")
 
-    print(f"5. Comparaison avec l'ancien réseau, sur la journée du {jours[-1]:%d/%m}...", flush=True)
+    print(f"5. Comparaison avec l'ancien réseau, sur les journées du {jours_test[0]:%d/%m} au {jours_test[-1]:%d/%m} "
+          f"({len(test):,} passages)...", flush=True)
     y = test["perturbe"].to_numpy(float)
     brier_nouveau = float(((p_numpy - y) ** 2).mean())
     brier_ancien = None
@@ -103,7 +115,7 @@ def main(donnees, actuel, sortie):
         Path(sortie).unlink()
         print("   → le nouveau est moins bon : on GARDE l'ancien réseau.", flush=True)
         return ANCIEN_GARDE
-    print(f"   → nouveau réseau retenu (appris jusqu'au {jours[-2]:%d/%m}) : {sortie}", flush=True)
+    print(f"   → nouveau réseau retenu (appris jusqu'au {jour_val:%d/%m}) : {sortie}", flush=True)
     return 0
 
 

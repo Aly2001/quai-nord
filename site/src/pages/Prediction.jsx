@@ -12,7 +12,7 @@ import "./Prediction.css";
 const GITHUB = "https://github.com/Aly2001/quai-nord";
 
 export default function Prediction() {
-  useTitrePage("Le modèle en test", "Le modèle de prédiction des retards de Quai Nord : ce qu'il prédit, son historique réel, et pourquoi il n'est pas encore branché.");
+  useTitrePage("Le modèle en test", "Le modèle de prédiction des retards de Quai Nord : trois modèles examinés chaque nuit, et le réseau de neurones qui donne le risque en direct.");
   const pages = usePages();
   const modele = pages.modele;
   const etat = etatDuModele(modele);
@@ -36,8 +36,8 @@ export default function Prediction() {
     <div className="modele">
       <p className="surtitre">Prédiction</p>
       <h1 className="modele__titre">Le modèle en test</h1>
-      <p className="modele__chapo">Quai Nord apprend à prédire si un TER sera <strong>perturbé</strong> : 5 min de retard ou plus, ou supprimé.
-        Rien n'est <strong>branché</strong> tant que les conditions ne sont pas tenues : en attendant, le site affiche le taux de chaque ligne.</p>
+      <p className="modele__chapo">Trois modèles, un même examen chaque nuit. Le meilleur, le <strong>réseau de neurones</strong>, donne déjà le risque en direct
+        sur les trajets : le risque qu'un TER soit <strong>perturbé</strong> (5 min de retard ou plus, ou supprimé).</p>
 
       {pages.etat === "chargement" && <p className="modele__note">Chargement des chiffres…</p>}
       {pages.etat === "absent" && <p className="modele__note">Les chiffres de la nuit ne sont pas encore disponibles.</p>}
@@ -131,6 +131,17 @@ export default function Prediction() {
           </section>
         )}
 
+        {reseau && (
+          <section className="modele__carte">
+            <h2>Comment il prédit</h2>
+            <p>Une mémoire lit les 20 derniers trains de la ligne, un par un. Elle rejoint la fiche du train (ligne, heure, jour, météo),
+              puis des neurones combinent le tout en une probabilité.</p>
+            <img className="modele__schema" src="/images/schema-reseau.png" loading="lazy" width="1400" height="680"
+                 alt="Schéma du réseau : les 20 derniers trains passent dans une mémoire GRU, rejointe par la fiche du train, puis 32 neurones donnent la probabilité d'être perturbé." />
+            <p className="modele__note">Chaque trait gris est un poids appris.</p>
+          </section>
+        )}
+
         {!reseau && tempete && derniere && (
           <section className="modele__carte modele__carte--sombre">
             <p className="surtitre surtitre--clair">La découverte de l'essai</p>
@@ -152,7 +163,7 @@ export default function Prediction() {
                            max={Math.max(40, ...niveauReseau.map((n) => Math.max(n.annonce, n.reel)))} couleurs={["#2E9E6A", "#14213D"]}
                            description="Le risque annoncé par le réseau et la part réellement perturbée" />
             <Legende items={[["#2E9E6A", "Annoncé par le réseau"], ["#14213D", "Réellement perturbés"]]} />
-            <p>{journeesReseau.length > 1 ? "Trop bas les jours agités, juste les jours calmes." : `Les nuits rejouées : l'écart doit rester sous ${modele.conditions.ecart_max} points.`}</p>
+            <p>{journeesReseau.length > 1 ? "Il classe bien les trains, mais son niveau moyen dérive quand la période change : c'est pour ça qu'il est réappris chaque semaine." : `Les nuits rejouées : l'écart doit rester sous ${modele.conditions.ecart_max} points.`}</p>
           </section>
         )}
 

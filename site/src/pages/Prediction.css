@@ -45,3 +45,4 @@
 .flux { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px !important; color: #FFFFFF !important; }
 .flux span:not([aria-hidden]) { padding: 6px 8px; border-radius: 8px; background: #1E2E52; }
 .flux b { color: #7FE0A8; }
+.modele__schema { width: 100%; height: auto; display: block; margin: 8px 0; border-radius: 8px; }

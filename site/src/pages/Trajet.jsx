@@ -237,15 +237,15 @@ function contexteNora(t, jour, risque, pourcentage, niveau, meteoDepart = null, 
       + `puis le train ${dernier.train.transport} ${dernier.train.numero}. `;
   }
   if (direct) {
-    texte += `Risque de retard EN DIRECT (5 min ou plus), calculé par le réseau de neurones à partir des trains `
+    texte += `Risque de perturbation EN DIRECT (retard de 5 min ou plus, ou suppression), calculé par le réseau de neurones à partir des trains `
       + `de la ligne depuis ce matin : ${pourcentage} %, niveau ${niveau.mot.toLowerCase()}. `
       + (direct.habituel !== null ? `D'habitude, ce train a un risque de ${direct.habituel} % : la ligne va `
         + { pire: "moins bien", mieux: "mieux", pareil: "comme" }[direct.tendance] + " que d'habitude aujourd'hui." : "");
   } else {
     texte += risque
-      ? `Risque de retard estimé (5 min ou plus) : ${pourcentage} %, niveau ${niveau.mot.toLowerCase()}, `
+      ? `Risque de perturbation estimé (retard de 5 min ou plus, ou suppression) : ${pourcentage} %, niveau ${niveau.mot.toLowerCase()}, `
         + `basé sur ${risque.n} passages observés de ${risque.source}.`
-      : "Pas encore assez de données pour estimer son risque de retard.";
+      : "Pas encore assez de données pour estimer son risque de perturbation.";
   }
   if (meteoDepart) {
     texte += ` Météo prévue au départ : ${Math.round(meteoDepart.temperature)} °C, pluie ${meteoDepart.pluie} mm/h, `

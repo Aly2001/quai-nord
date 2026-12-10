@@ -428,8 +428,8 @@
   /* La même boîte bleu nuit, mais sur une ligne : titre, barre, valeur */
   .risque-boite {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "titre piste valeur" "source source source";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titre titre" "piste valeur" "source source";
     align-items: center;
     gap: 6px 10px;
     padding: 10px 14px;
@@ -438,9 +438,10 @@
   .risque-boite__piste { grid-area: piste; }
   .risque-boite__valeur { grid-area: valeur; font-size: 24px; white-space: nowrap; }
   .risque-boite__source { grid-area: source; font-size: 14px; }
-  .risque-boite--direct { grid-template-areas: "titre piste valeur" "habitude habitude habitude" "source source source"; }
+  .risque-boite--direct { grid-template-areas: "titre titre" "piste valeur" "habitude habitude"; }
+  .risque-boite--direct .risque-boite__source { display: none; }   /* sur téléphone : la boîte reste courte */
   .risque-boite__habitude { grid-area: habitude; }
-  .risque-boite__vide { grid-column: 2 / -1; font-size: 14px; }
+  .risque-boite__vide { grid-column: 1 / -1; font-size: 14px; }
 }
 
 

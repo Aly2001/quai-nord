@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ChampGare from "./ChampGare";
 import { lireRecents, retenirGares } from "../data/suggestionsGares";
-import { useIndexHoraires, joursAVenir, etiquetteJour, dateCourte, heureActuelle } from "../data/horaires";
+import { useIndexHoraires, joursAVenir, etiquetteJour, dateCourte, heureActuelle, normaliser } from "../data/horaires";
 import { useLangue } from "../langue/langue";
 import "./RechercheTrajet.css";
 
@@ -40,6 +40,7 @@ export default function RechercheTrajet({ initial = {}, onRechercher, texteBouto
   // Par défaut : l'heure actuelle (on ne cherche pas un train déjà parti)
   const [heure, setHeure] = useState(initial.heure || heureActuelle());
   const recents = useMemo(() => lireRecents(), []);
+  const [memeGare, setMemeGare] = useState(false);
   const nomsDepart = useMemo(() => index?.gares.map((g) => g.nom) || [], [index]);
   const nomsArrivee = useMemo(() => index?.destinations || [], [index]);
 
@@ -58,6 +59,9 @@ export default function RechercheTrajet({ initial = {}, onRechercher, texteBouto
 
   function envoyer(evenement) {
     evenement.preventDefault();          // empêche le navigateur de recharger la page
+    // Départ = arrivée : aucun trajet n'a de sens (sinon on trouverait des allers-retours)
+    if (de.trim() && normaliser(de) === normaliser(a)) { setMemeGare(true); return; }
+    setMemeGare(false);
     retenirGares(de, a);                 // les gares récentes, gardées sur ce téléphone
     onRechercher({ de, a, jour, heure });
   }
@@ -113,6 +117,7 @@ export default function RechercheTrajet({ initial = {}, onRechercher, texteBouto
         </div>
       </div>
 
+      {memeGare && <p className="recherche__erreur" role="alert">{t("recherche.memeGare")}</p>}
       <div className="recherche__actions">
         <button type="submit" className="recherche__bouton" disabled={!jour}>{texteBouton || t("recherche.rechercher")}</button>
       </div>

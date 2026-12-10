@@ -94,8 +94,10 @@ export default function Trajet() {
   }, [horaires, cleGares, cible, jour]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- 3. Calculer les trajets ----------
-  const directs = cible && gareDepart ? trajetsDirects(departs, gareDepart.nom, cible) : [];
-  const avecCorresp = cible && gareDepart && fichiersCorresp
+  // Départ = arrivée (lien partagé, par exemple) : on ne cherche rien
+  const memeGare = Boolean(cible && gareDepart && normaliser(gareDepart.nom) === cible);
+  const directs = cible && gareDepart && !memeGare ? trajetsDirects(departs, gareDepart.nom, cible) : [];
+  const avecCorresp = cible && gareDepart && !memeGare && fichiersCorresp
     ? trajetsAvecCorrespondance(departs, gareDepart.nom, cible, fichiersCorresp) : [];
   const trajets = garderMeilleurs(directs, avecCorresp);
   const nbDirects = trajets.filter((t) => !t.correspondance).length;
@@ -155,7 +157,9 @@ export default function Trajet() {
 
           {gareDepart && jourValide && !pret && <p className="resultats__message">{tx("res.recherche")}</p>}
 
-          {pret && jourValide && (
+          {memeGare && <p className="resultats__message">{tx("recherche.memeGare")}</p>}
+
+          {pret && jourValide && !memeGare && (
             <>
               {/* La gare d'arrivée est couverte par les bus : Nora le fait savoir, sans qu'on ait à la chercher */}
               {trajets.length > 0 && reseauArrivee && (

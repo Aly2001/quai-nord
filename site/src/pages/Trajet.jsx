@@ -228,13 +228,25 @@ export default function Trajet() {
 //  Une carte de trajet (direct ou avec correspondance)
 // =====================================================================
 // Le texte envoyé à Nora pour qu'elle réponde sur CE train, avec SES vrais chiffres
-function contexteNora(t, jour, risque, pourcentage, niveau, meteoDepart = null, direct = null) {
+export function contexteNora(t, jour, risque, pourcentage, niveau, meteoDepart = null, direct = null, retards = null) {
   const [premier, dernier] = [t.troncons[0], t.troncons[t.troncons.length - 1]];
   let texte = `${premier.train.transport} ${premier.train.numero}${premier.train.ligne ? ` (ligne ${premier.train.ligne})` : ""}, `
     + `départ ${t.heure} de ${t.gareDepart}, arrivée ${t.arrivee} à ${t.gareArrivee}, le ${jour}. `;
   if (t.correspondance) {
     texte += `Une correspondance à ${t.correspondance.gare} (${t.correspondance.attente} min), `
       + `puis le train ${dernier.train.transport} ${dernier.train.numero}. `;
+  }
+  // L'état en direct (temps réel de la SNCF) : un fait, que Nora dit avant le risque
+  const minutes = (s) => (s ? Math.round(s / 60) : 0);
+  if (retards && (minutes(retards.depart) >= 1 || minutes(retards.arrivee) >= 1)) {
+    texte += `État en direct : retard annoncé de ${minutes(retards.depart)} min au départ`
+      + (retards.arrivee !== null && retards.arrivee !== undefined ? ` et de ${minutes(retards.arrivee)} min à l'arrivée` : "") + ". ";
+  } else if (retards) {
+    texte += "État en direct : à l'heure pour l'instant. ";
+  }
+  if (t.correspondance) {
+    texte += `Le risque donné ci-dessous est celui du 2e train (${dernier.train.transport} ${dernier.train.numero}`
+      + `${dernier.train.ligne ? `, ligne ${dernier.train.ligne}` : ""}, depuis ${t.correspondance.gare}). `;
   }
   if (direct) {
     texte += `Risque de perturbation EN DIRECT (retard de 5 min ou plus, ou suppression), calculé par le réseau de neurones à partir des trains `
@@ -325,8 +337,9 @@ function CarteTrajet({ trajet: t, jour, risques, meteo, tempsReel, onDemanderNor
     cle,
     titre: `${premier.train.transport} ${premier.train.numero} · ${t.heure} ${t.gareDepart} → ${t.gareArrivee}`,
     contexte: (supprime ? "IMPORTANT : d'après le temps réel de la SNCF, ce train est annoncé SUPPRIMÉ. "
-      + "Ne parle pas de son risque de retard : dis qu'il est supprimé, et propose le train suivant. " : "")
-      + contexteNora(t, jour, risque, pourcentage, niveau, meteoDepart, enDirect && { habituel, tendance }),
+      + "Ne parle pas de son risque de perturbation : dis qu'il est supprimé, et propose le train suivant. " : "")
+      + contexteNora(t, jour, risque, pourcentage, niveau, meteoDepart, enDirect && { habituel, tendance },
+        aujourdhui && !supprime && directs[0] ? { depart: directs[0].retardDepart, arrivee: directs[directs.length - 1]?.retardArrivee ?? null } : null),
     // Le direct passe avant le risque : un train supprimé n'a pas de « risque », il ne roule pas
     accueil: supprime ? accueilSupprime(t.heure, aujourdhui, suivant?.heure, langue) : accueilDuTrain(t.heure, texteRisque, langue),
     suggestions: questions,

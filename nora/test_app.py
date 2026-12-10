@@ -45,7 +45,7 @@ def test_sante():
 
 
 def test_reponse_normale_et_sources_verifiees(monkeypatch):
-    vraie = "Comment est calculé le risque de retard ?"
+    vraie = "Comment est calculé le risque de perturbation ?"
     simuler_mistral(monkeypatch, json.dumps({
         "reponse": "Le risque vient des retards observés.",
         "sources": [vraie, "Une question inventée"],

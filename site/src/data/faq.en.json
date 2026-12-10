@@ -8,8 +8,8 @@
         {
           "question": "What is Quai Nord for?",
           "reponse": [
-            "Quai Nord helps you find out whether your train is likely to be late.",
-            "Search for a journey from a station in Hauts-de-France: the site shows the trains, their delay risk estimated from delays actually observed, the weather forecast at departure and, on the day, their live status when available."
+            "Quai Nord helps you find out whether your train is likely to be disrupted (late or cancelled).",
+            "Search for a journey from a station in Hauts-de-France: the site shows the trains, their disruption risk estimated from delays and cancellations actually observed, the weather forecast at departure and, on the day, their live status when available."
           ]
         },
         {
@@ -101,10 +101,10 @@
       "id": "risque",
       "questions": [
         {
-          "question": "How is the delay risk calculated?",
+          "question": "How is the disruption risk calculated?",
           "reponse": [
-            "Every 5 minutes, Quai Nord records the delays announced by SNCF. For each train, it calculates the share of its runs that arrived 5 minutes late or more.",
-            "If a train has few observations so far, the calculation also relies on how its line usually behaves at that time. The source used is shown under each risk."
+            "A train is “disrupted” if it is 5 minutes late or more, or cancelled. Every 5 minutes, Quai Nord records what SNCF announces.",
+            "For regional TER trains in the next 3 hours, a neural network looks at the line's last 20 trains today, the time, the day and the weather, and gives the risk live. For the others, it's the share of its past runs that were disrupted, adjusted towards its line if it has few observations. The source is shown under each risk."
           ]
         },
         {
@@ -123,7 +123,7 @@
         {
           "question": "Is it a prediction?",
           "reponse": [
-            "Not yet: it's an estimate based on delays observed in the past. A prediction model (time, line, weather, current delay) is being prepared.",
+            "Partly, yes. For Hauts-de-France TER trains leaving within the next 3 hours, a neural network predicts the risk live (LIVE badge), from the line's trains since the morning, the time and the weather. For other trains, it's an estimate based on their observed runs.",
             "No calculation can foresee a sudden incident, such as a breakdown or an obstacle on the track."
           ]
         },

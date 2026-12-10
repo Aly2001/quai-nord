@@ -8,8 +8,8 @@
         {
           "question": "À quoi sert Quai Nord ?",
           "reponse": [
-            "Quai Nord vous aide à savoir si votre train risque d'être en retard.",
-            "Recherchez un trajet au départ d'une gare des Hauts-de-France : le site affiche les trains, leur risque de retard estimé à partir des retards réellement observés, la météo prévue au départ et, le jour même, leur état en direct quand il est disponible."
+            "Quai Nord vous aide à savoir si votre train risque d'être perturbé (en retard ou supprimé).",
+            "Recherchez un trajet au départ d'une gare des Hauts-de-France : le site affiche les trains, leur risque de perturbation estimé à partir des retards et suppressions réellement observés, la météo prévue au départ et, le jour même, leur état en direct quand il est disponible."
           ]
         },
         {
@@ -101,10 +101,10 @@
       "id": "risque",
       "questions": [
         {
-          "question": "Comment est calculé le risque de retard ?",
+          "question": "Comment est calculé le risque de perturbation ?",
           "reponse": [
-            "Toutes les 5 minutes, Quai Nord enregistre les retards annoncés par la SNCF. Pour chaque train, il calcule la part de ses passages arrivés avec 5 minutes de retard ou plus.",
-            "Si un train a encore peu d'observations, le calcul s'appuie aussi sur le comportement habituel de sa ligne à cette heure-là. La source utilisée est indiquée sous chaque risque."
+            "Un train est « perturbé » s'il a 5 minutes de retard ou plus, ou s'il est supprimé. Toutes les 5 minutes, Quai Nord enregistre ce qu'annonce la SNCF.",
+            "Pour les TER de la région des 3 prochaines heures, un réseau de neurones regarde les 20 derniers trains de la ligne aujourd'hui, l'heure, le jour et la météo, et donne le risque en direct. Pour les autres, c'est la part de ses passages perturbés dans le passé, ajustée vers sa ligne s'il a peu d'observations. La source est indiquée sous chaque risque."
           ]
         },
         {
@@ -123,7 +123,7 @@
         {
           "question": "Est-ce une prédiction ?",
           "reponse": [
-            "Pas encore : c'est une estimation fondée sur les retards observés dans le passé. Un modèle de prédiction (heure, ligne, météo, retard en cours) est en préparation.",
+            "Oui, en partie. Pour les TER des Hauts-de-France qui partent dans les 3 prochaines heures, un réseau de neurones prédit le risque en direct (badge DIRECT), à partir des trains de la ligne depuis le matin, de l'heure et de la météo. Pour les autres trains, c'est une estimation fondée sur leurs passages observés.",
             "Aucun calcul ne peut prévoir un incident soudain, comme une panne ou un obstacle sur la voie."
           ]
         },

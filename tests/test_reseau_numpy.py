@@ -62,3 +62,13 @@ def test_numpy_identique_a_keras(tmp_path):
     assert np.abs(p - attendu).max() < 1e-4
     assert etapes["journee"].shape == (300, 32) and etapes["concat"].shape == (300, 50)
     assert etapes["cachee"].shape == (300, 32)
+
+
+
+def test_la_preparation_sait_si_paris_nord_a_ete_appris():
+    import pandas as pd
+    base = {"ligne": ["K16"] * 2, "ordre_arret": [1, 2], "pluie_mm": [0, 1], "rafales_kmh": [10, 20]}
+    sans = pd.DataFrame({**base, "stop_id": ["StopPoint:OCETrain TER-87317065", "StopPoint:OCETrain TER-87313874"]})
+    avec = pd.DataFrame({**base, "stop_id": ["StopPoint:OCETrain TER-87317065", "StopPoint:OCETrain TER-87271007"]})
+    assert rn.apprendre_preparation(sans)["paris_nord"] is False
+    assert rn.apprendre_preparation(avec)["paris_nord"] is True

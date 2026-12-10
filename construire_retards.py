@@ -31,6 +31,10 @@ BASE_GTFS = "gtfs.db"
 BASE_ANALYSE = "analyse.db"
 BASE_METEO = "meteo.db"        # facultatif : créé par collecter_meteo.py
 EXPORT_CSV = "retards_hdf.csv"
+# Paris Gare du Nord (code UIC 87271007) : la seule gare hors région où vont les TER des Hauts-de-France.
+# Elle est gardée avec la région pour que le réseau de neurones apprenne aussi l'arrivée à Paris.
+PARIS_NORD = "87271007"
+ZONE = f"(hauts_de_france = 1 OR stop_id LIKE '%{PARIS_NORD}')"
 SEUIL_RETARD = 300   # 5 minutes, en secondes
 JOURS_RECALCULES = 3 # aujourd'hui et les 3 jours d'avant : un retard peut encore être complété ou constaté
 
@@ -222,7 +226,7 @@ def exporter_csv(base=BASE_ANALYSE, sortie=EXPORT_CSV):
     """Écrit le fichier ligne par ligne : la table entière ne passe jamais en mémoire
     (la machine n'a que 1 Go de mémoire)."""
     conn = sqlite3.connect(f"file:{base}?mode=ro", uri=True)
-    curseur = conn.execute("SELECT * FROM retards WHERE hauts_de_france = 1")
+    curseur = conn.execute(f"SELECT * FROM retards WHERE {ZONE}")      # la région + Paris Nord (colonne hauts_de_france = 0)
     temporaire = f"{sortie}.tmp"
     nombre = 0
     with open(temporaire, "w", newline="", encoding="utf-8-sig") as fichier:

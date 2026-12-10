@@ -31,7 +31,7 @@ import sequences as sq             # noqa: E402
 ANCIEN_GARDE = 3
 TOLERANCE = 0.01          # le nouveau peut être au plus 1 % moins bon (le hasard de l'apprentissage)
 JOURS_TEST = 3            # les journées de la comparaison, jamais vues par aucun des deux réseaux
-COLONNES = ["date_service", "trip_id", "ligne", "heure_prevue", "ordre_arret", "retard_minutes",
+COLONNES = ["date_service", "trip_id", "stop_id", "ligne", "heure_prevue", "ordre_arret", "retard_minutes",
             "supprime", "perturbe", "pluie_mm", "rafales_kmh", "type_observation"]
 
 

@@ -22,6 +22,7 @@ import json
 import numpy as np
 
 NOMBRES = ["ordre_arret", "pluie_mm", "rafales_kmh"]
+PARIS_NORD = "87271007"          # code UIC de Paris Gare du Nord (comme construire_retards.py)
 FREQUENCE_MIN = 200          # une ligne vue moins de 200 fois n'a pas son propre vecteur (numéro 0)
 
 
@@ -36,7 +37,10 @@ def apprendre_preparation(apprentissage):
     return {"vocab": vocab,
             "mediane": mediane.tolist(),
             "moyenne": rempli.mean().tolist(),
-            "ecart": rempli.std().replace(0, 1).tolist()}
+            "ecart": rempli.std().replace(0, 1).tolist(),
+            # Le réseau a-t-il appris l'arrivée à Paris Nord ? Sinon, la VM ne lui demande pas ce risque
+            "paris_nord": bool("stop_id" in apprentissage
+                               and apprentissage["stop_id"].astype(str).str.endswith(PARIS_NORD).any())}
 
 
 def fiche(trains, preparation):

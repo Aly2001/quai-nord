@@ -101,3 +101,20 @@ def test_jamais_d_information_venue_de_l_avenir(bases):
 def test_rien_observe_le_matin_ca_marche_quand_meme(bases):
     r = calculer(bases, "2026-11-26 05:40")
     assert "847006" in r["trains"]
+
+
+def test_paris_nord_a_aussi_son_risque(bases):
+    # Le train de 14 h continue jusqu'à Paris Nord (hors région), puis Rouen : Paris est gardé, pas Rouen
+    g = sqlite3.connect(bases / "gtfs.db")
+    g.execute("INSERT INTO stops VALUES ('StopPoint:OCETrain TER-87271007', 'Paris Gare du Nord', 0, '48.88', '2.35')")
+    g.execute("INSERT INTO stops VALUES ('RO', 'Rouen Rive Droite', 0, '49.45', '1.09')")
+    g.execute("INSERT INTO stop_times VALUES ('T14:TER:x', 'StopPoint:OCETrain TER-87271007', 3, '14:45:00', '14:45:00')")
+    g.execute("INSERT INTO stop_times VALUES ('T14:TER:x', 'RO', 4, '15:30:00', '15:30:00')")
+    g.commit()
+    gares = lambda: [a["gare"] for a in calculer(bases, "2026-11-26 14:05")["trains"]["847014"]["arrets"]]
+    assert "Paris Gare du Nord" not in gares()            # ce réseau n'a pas appris Paris : pas de risque là-bas
+    with np.load(bases / "reseau_gru.npz") as f:
+        contenu = dict(f)
+    prep = json.loads(str(contenu.pop("preparation")))
+    np.savez(bases / "reseau_gru.npz", preparation=json.dumps({**prep, "paris_nord": True}), **contenu)
+    assert gares()[-1] == "Paris Gare du Nord" and "Rouen Rive Droite" not in gares()

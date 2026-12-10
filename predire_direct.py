@@ -65,7 +65,7 @@ def observes(conn, avec_meteo, jours):
     marques = ",".join("?" * len(jours))
     df = pd.read_sql(f"""
         SELECT * FROM ({selection} AND p.date_service IN ({marques}))
-        WHERE hauts_de_france = 1 AND heure_prevue IS NOT NULL AND trip_id LIKE '%:TER:%'
+        WHERE {cr.ZONE} AND heure_prevue IS NOT NULL AND trip_id LIKE '%:TER:%'
     """, conn, params=[f"{j:%Y%m%d}" for j in jours])
     return em.preparer_variables(df) if len(df) else df
 
@@ -87,7 +87,7 @@ def services_du_jour(conn, jour):
 
 
 def prevus(conn, avec_meteo, jour):
-    """Tous les passages PRÉVUS des TER dans les gares des Hauts-de-France, pour le jour de service donné."""
+    """Tous les passages PRÉVUS des TER dans les gares des Hauts-de-France (et à Paris Nord), pour le jour de service donné."""
     services = sorted(services_du_jour(conn, jour))
     if not services:
         return pd.DataFrame()
@@ -112,7 +112,7 @@ def prevus(conn, avec_meteo, jour):
         JOIN g.routes r ON r.route_id = t.route_id
         JOIN g.stops s  ON s.stop_id = st.stop_id
         {meteo}
-        WHERE s.hauts_de_france = 1 AND st.trip_id LIKE '%:TER:%'
+        WHERE (s.hauts_de_france = 1 OR st.stop_id LIKE '%{cr.PARIS_NORD}') AND st.trip_id LIKE '%:TER:%'
     """, conn)
     return em.preparer_variables(df) if len(df) else df
 
@@ -130,6 +130,10 @@ def calculer(maintenant=None, base_tr=BASE_TEMPS_REEL, base_gtfs=BASE_GTFS, base
         a_venir = pd.concat([prevus(conn, avec_meteo, j) for j in jours], ignore_index=True)
     finally:
         conn.close()
+    if not preparation.get("paris_nord"):
+        # Ce réseau n'a jamais vu Paris Nord : on ne lui demande pas ce risque (le site garde l'historique)
+        hors_paris = lambda t: t[~t["stop_id"].astype(str).str.endswith(cr.PARIS_NORD)] if len(t) else t
+        faits, a_venir = hors_paris(faits), hors_paris(a_venir)
 
     resultat = {"genere_le": maintenant.strftime("%Y-%m-%dT%H:%M"), "maj": int(time.time()),
                 "afficher": INTERRUPTEUR.exists(), "horizon_h": HORIZON.seconds // 3600,

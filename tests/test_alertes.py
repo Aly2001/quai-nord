@@ -140,3 +140,18 @@ def test_un_rappel_une_fois_ne_vaut_que_ce_jour_la():
     une = dict(RAPPEL, jours=[3], jour="2026-11-05")
     assert al.decider_bus(une, 619, {}, a(10, 14, 5).replace(month=11))[0] is not None
     assert al.decider_bus(une, 619, {}, datetime(2026, 11, 12, 10, 14, tzinfo=PARIS))[0] is None    # jeudi suivant
+
+
+def test_un_trajet_avec_correspondance_est_retrouve():
+    # 10/12 : Calais 11:29 -> Dunkerque, via Hazebrouck. La K71 de 11:29 s'arrête à Hazebrouck :
+    # sans la correspondance, on la croyait disparue (fausse alerte « ne circule pas »).
+    k71 = {"heure": "11:29", "trip_id": "K71", "stop_id": "CV",
+           "suite": [{"gare": "Saint-Omer", "heure": "11:58", "stop_id": "SO"},
+                     {"gare": "Hazebrouck", "heure": "12:12", "stop_id": "HZ"}]}
+    assert al.retrouver_train([k71], "11:29", "Dunkerque") is None                     # l'ancien comportement
+    assert al.retrouver_train([k71], "11:29", "Dunkerque", "Hazebrouck") is k71
+    suivi = {"de": "Calais Ville", "a": "Dunkerque", "heure": "11:29", "arrivee": "13:37", "repetition": "une",
+             "jour": "2026-12-10", "correspondance": "Hazebrouck", "url": "/partir?id=x"}
+    horaire = al.retrouver_train([k71], suivi["heure"], suivi["a"], suivi["correspondance"])
+    evenements, _ = al.decider(suivi, date(2026, 12, 10), horaire, None, {}, datetime(2026, 12, 10, 10, 50, tzinfo=PARIS))
+    assert not any(type_ == "disparu" for type_, _ in evenements)

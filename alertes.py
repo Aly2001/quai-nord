@@ -106,9 +106,10 @@ def jours_a_verifier(train, maintenant):
     return [j for j in candidats if j.weekday() < 5]
 
 
-def retrouver_train(departs, heure, arrivee_gare):
-    """Le train qui part à « heure » et passe ensuite par la gare d'arrivée (comme le site)."""
-    cible = normaliser(arrivee_gare)
+def retrouver_train(departs, heure, arrivee_gare, correspondance=None):
+    """Le train qui part à « heure » et passe ensuite par la gare d'arrivée (comme le site).
+    Avec correspondance, le 1er train ne va que jusqu'à la gare où l'on change : c'est elle qu'on cherche."""
+    cible = normaliser(correspondance or arrivee_gare)
     for train in departs:
         if train["heure"] == heure and any(cible in normaliser(s["gare"]) for s in train.get("suite", [])):
             return train
@@ -369,7 +370,7 @@ def main(arguments=None):
         for train in abonnement.get("trains", []):
             for jour in jours_a_verifier(train, maintenant):
                 departs = lire_departs(cache, index, train["de"], jour.isoformat())
-                horaire = retrouver_train(departs, train["heure"], train["a"])
+                horaire = retrouver_train(departs, train["heure"], train["a"], train.get("correspondance"))
                 cle = f"{blob.name}|{jour}|{train['de']}|{train['heure']}"
                 suivant = train_suivant(departs, horaire, train["a"]) if horaire else None
                 proche = None if horaire else train_le_plus_proche(departs, train["heure"], train["a"])

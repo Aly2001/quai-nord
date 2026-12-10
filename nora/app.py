@@ -773,6 +773,7 @@ class TrainSuivi(BaseModel):
     jour: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     rappel: Rappel | None = None
     url: str = Field(default="/", max_length=300, pattern=r"^/")
+    correspondance: str | None = Field(default=None, max_length=80)   # la gare où l'on change, s'il y en a une
 
 
 class RappelBus(BaseModel):

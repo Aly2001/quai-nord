@@ -33,6 +33,8 @@ function versOctets(base64url) {
 export function trainsPourLeServeur(suivis, idSuivi) {
   return suivis.map((s) => ({
     de: s.de, a: s.a, heure: s.heure, arrivee: s.arrivee, repetition: s.repetition, jour: s.jour || null,
+    // Avec correspondance : la gare où l'on change (le 1er train ne va que jusque-là)
+    correspondance: s.correspondance || null,
     // Le rappel seulement pour un vrai itinéraire (un bus, ou moins de 45 min à pied : jamais « marchez 27 h »)
     rappel: s.aller && (s.aller.mode === "bus" || (s.aller.mode === "pied" && s.aller.marche <= 45)) ? {
       minute: Math.round(s.aller.departMaison),

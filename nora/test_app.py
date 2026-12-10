@@ -668,6 +668,15 @@ def test_un_abonnement_est_range_puis_efface(monkeypatch):
     assert faux.fichiers == {}
 
 
+def test_la_gare_de_correspondance_est_gardee(monkeypatch):
+    faux = FauxCoffre()
+    monkeypatch.setattr(module, "coffre", faux)
+    train = dict(ABONNEMENT["trains"][0], a="Dunkerque", correspondance="Hazebrouck")
+    client.post("/api/alertes/abonnement", json=dict(ABONNEMENT, trains=[train]))
+    [contenu] = faux.fichiers.values()
+    assert contenu["trains"][0]["correspondance"] == "Hazebrouck"
+
+
 RAPPEL_BUS = {"code": "calais", "ligneId": "7", "ligne": "4", "direction": "C.cial la Francaise", "arret": "Ufr",
               "ids": ["UFR1"], "heure": 615, "jours": [4, 0, 1, 0], "avance": 5}
 

@@ -4,6 +4,8 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import { LangueProvider } from "./langue/langue";
+import { synchroniserNotifications } from "./data/notifications";
+import { trainsSuivisPourLeServeur } from "./data/suivi";
 
 // BrowserRouter « enveloppe » toute l'application :
 // il surveille l'adresse dans le navigateur (/, /carte, /trajet...)
@@ -16,6 +18,10 @@ createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+// Au démarrage : le serveur des alertes reçoit la liste à jour des trains suivis (seulement si les notifications
+// sont actives). Les trains suivis avant cette version lui envoient ainsi leur gare de correspondance.
+synchroniserNotifications(trainsSuivisPourLeServeur());
 
 // ---------- L'écran de démarrage (index.html) : il reste au moins 1,6 s, puis s'efface en fondu ----------
 // Dans le navigateur, il n'est pas affiché (voir le CSS « display-mode: standalone ») : on le retire aussitôt.
